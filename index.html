@@ -157,6 +157,18 @@
   .letter-done h3 { font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 18px; margin-top: 8px; color: var(--ink); }
   .letter-done p { margin-top: 8px; font-size: 13px; color: var(--sub); line-height: 1.7; }
 
+  .lang-toggle {
+    position: absolute; top: 14px; right: 14px; z-index: 5;
+    display: flex; border: 1.5px solid var(--line); border-radius: 999px;
+    overflow: hidden; background: var(--card);
+  }
+  .lang-toggle button {
+    border: none; background: none; padding: 6px 13px; font-family: inherit;
+    font-size: 12.5px; color: var(--sub); cursor: pointer;
+  }
+  .lang-toggle button.on { background: var(--coral); color: #fff; font-weight: 700; }
+  .wrap { position: relative; }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -164,8 +176,11 @@
 <div id="fx"></div>
 <div id="flash"></div>
 <div class="wrap">
-  <p class="eyebrow">PARK BANJANG · 마음 관측소</p>
-  <h1>오늘의 마음 날씨 체크</h1>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button type="button" id="langKo" class="on">한국어</button><button type="button" id="langEn">EN</button>
+  </div>
+  <p class="eyebrow" id="eyebrow">PARK BANJANG · 마음 관측소</p>
+  <h1 id="h1title">오늘의 마음 날씨 체크</h1>
   <p class="date" id="today"></p>
 
   <div class="char-row">
@@ -173,61 +188,56 @@
     <p class="bubble" id="bubble">안녕하세요, 박반장이에요.<br>오늘 마음 날씨는 어때요? 솔직하게 골라도 괜찮아요.</p>
   </div>
 
-  <p class="step-label">1 · 오늘의 마음 날씨를 골라주세요</p>
+  <p class="step-label" id="step1">1 · 오늘의 마음 날씨를 골라주세요</p>
   <div class="weather-grid" id="wgrid">
     <button type="button" data-w="sunny" aria-label="맑음">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#E8A13A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      맑음
+      <svg viewBox="0 0 24 24" fill="none" stroke="#E8A13A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="wlab" data-wl="sunny">맑음</span>
     </button>
     <button type="button" data-w="cloudy" aria-label="흐림">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#8FA3B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 19Z"/></svg>
-      흐림
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8FA3B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 19Z"/></svg><span class="wlab" data-wl="cloudy">흐림</span>
     </button>
     <button type="button" data-w="rain" aria-label="비">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#5B8DBE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 15Z"/><path d="M8 18v2M12 18v3M16 18v2"/></svg>
-      비
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5B8DBE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 15Z"/><path d="M8 18v2M12 18v3M16 18v2"/></svg><span class="wlab" data-wl="rain">비</span>
     </button>
     <button type="button" data-w="storm" aria-label="천둥번개">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#7C6BAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 14Z"/><path d="M13 14l-2.5 4h3L11 22"/></svg>
-      천둥번개
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7C6BAF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14a4.5 4.5 0 1 1 .9-8.9 6 6 0 0 1 11.6 1.6A3.7 3.7 0 0 1 18 14Z"/><path d="M13 14l-2.5 4h3L11 22"/></svg><span class="wlab" data-wl="storm">천둥번개</span>
     </button>
     <button type="button" data-w="snow" aria-label="눈">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#79A8C9" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 6.5l14 11M19 6.5l-14 11M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2"/></svg>
-      눈
+      <svg viewBox="0 0 24 24" fill="none" stroke="#79A8C9" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 6.5l14 11M19 6.5l-14 11M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2"/></svg><span class="wlab" data-wl="snow">눈</span>
     </button>
   </div>
 
-  <p class="step-label">2 · 지금 마음 온도는 몇 도인가요?</p>
+  <p class="step-label" id="step2">2 · 지금 마음 온도는 몇 도인가요?</p>
   <div class="temp-row">
     <input type="range" id="temp" min="0" max="100" step="1" value="50" aria-label="마음 온도">
     <span class="temp-val" id="tempval">50°</span>
   </div>
   <p class="temp-hint" id="temphint">딱 사람 사는 온도</p>
 
-  <p class="step-label">3 · 오늘을 한 단어로 고르면</p>
+  <p class="step-label" id="step3">3 · 오늘을 한 단어로 고르면</p>
   <div class="chips" id="chips">
-    <button type="button" data-word="평온">평온</button>
-    <button type="button" data-word="행복">행복</button>
-    <button type="button" data-word="설렘">설렘</button>
-    <button type="button" data-word="감사">감사</button>
-    <button type="button" data-word="뿌듯">뿌듯</button>
-    <button type="button" data-word="기대">기대</button>
-    <button type="button" data-word="든든">든든</button>
-    <button type="button" data-word="후련">후련</button>
-    <button type="button" data-word="그럭저럭">그럭저럭</button>
-    <button type="button" data-word="지침">지침</button>
-    <button type="button" data-word="불안">불안</button>
-    <button type="button" data-word="답답">답답</button>
-    <button type="button" data-word="서운">서운</button>
-    <button type="button" data-word="울컥">울컥</button>
-    <button type="button" data-word="외로움">외로움</button>
-    <button type="button" data-word="무기력">무기력</button>
+    <button type="button" data-idx="0"></button>
+    <button type="button" data-idx="1"></button>
+    <button type="button" data-idx="2"></button>
+    <button type="button" data-idx="3"></button>
+    <button type="button" data-idx="4"></button>
+    <button type="button" data-idx="5"></button>
+    <button type="button" data-idx="6"></button>
+    <button type="button" data-idx="7"></button>
+    <button type="button" data-idx="8"></button>
+    <button type="button" data-idx="9"></button>
+    <button type="button" data-idx="10"></button>
+    <button type="button" data-idx="11"></button>
+    <button type="button" data-idx="12"></button>
+    <button type="button" data-idx="13"></button>
+    <button type="button" data-idx="14"></button>
+    <button type="button" data-idx="15"></button>
   </div>
 
   <button type="button" class="send" id="send">박반장에게 마음 보내기</button>
 
   <div class="result" id="result">
-    <p class="from">FROM. 박반장</p>
+    <p class="from" id="fromlabel">FROM. 박반장</p>
     <p class="msg" id="msg"></p>
     <p class="tip" id="tip"></p>
     <div class="btn-row">
@@ -237,28 +247,28 @@
   </div>
 
   <div class="log" id="log" style="display:none;">
-    <h2>나의 마음 기록 <button type="button" id="clearlog">기록 지우기</button></h2>
+    <h2><span id="logtitle">나의 마음 기록</span> <button type="button" id="clearlog">기록 지우기</button></h2>
     <div id="logitems"></div>
   </div>
 
   <!-- ===== 희망레터 구독 ===== -->
   <div class="letter" id="letter">
-    <span class="letter-tag">💌 희망레터</span>
-    <h2 class="letter-title">오늘의 마음 날씨,<br>계속 함께 들여다볼까요?</h2>
-    <p class="letter-desc">박반장이 보내는 작은 위로와 희망의 이야기, <b>희망레터</b>를 이메일로 받아보세요. 지친 하루의 끝에 마음이 조금 가벼워지는 편지를 보내드릴게요.</p>
+    <span class="letter-tag" id="letterTag">💌 희망레터</span>
+    <h2 class="letter-title" id="letterTitle">오늘의 마음 날씨,<br>계속 함께 들여다볼까요?</h2>
+    <p class="letter-desc" id="letterDesc"></p>
 
     <div id="formArea">
       <div class="letter-field">
-        <label for="fName">이름 또는 닉네임</label>
+        <label for="fName" id="labName">이름 또는 닉네임</label>
         <input id="fName" type="text" placeholder="예) Banjang Park" autocomplete="name">
       </div>
       <div class="letter-field">
-        <label for="fEmail">이메일</label>
+        <label for="fEmail" id="labEmail">이메일</label>
         <input id="fEmail" type="email" placeholder="hello@example.com" autocomplete="email" inputmode="email">
       </div>
       <label class="letter-consent">
         <input type="checkbox" id="fConsent">
-        <span>희망레터 발송을 위한 개인정보(이름, 이메일) 수집·이용에 동의합니다. 수집된 정보는 뉴스레터 발송 목적으로만 사용되며, 구독 해지 시 지체 없이 파기됩니다.</span>
+        <span id="consentText"></span>
       </label>
       <button type="button" class="letter-btn" id="subBtn">희망레터 구독하기</button>
       <p class="letter-msg" id="subMsg"></p>
@@ -266,56 +276,280 @@
 
     <div class="letter-done" id="doneArea">
       <div class="letter-done-emo">💌</div>
-      <h3>구독 신청이 완료되었어요!</h3>
-      <p>곧 첫 희망레터로 인사드릴게요.<br>오늘 마음을 나눠주셔서 진심으로 고마워요.</p>
+      <h3 id="doneTitle">구독 신청이 완료되었어요!</h3>
+      <p id="doneText"></p>
     </div>
   </div>
 </div>
 
-<p class="footer">ⓒ 라잇필름 · 박반장과 함께하는 마음 챙김</p>
+<p class="footer" id="footerText">ⓒ 라잇필름 · 박반장과 함께하는 마음 챙김</p>
 
 <script>
 (function(){
-  var weather = null, word = null, lastMsg = '', lastTip = '';
+  var weather = null, wordIdx = null, lastMsg = '', lastTip = '', lastMsgIdx = 0;
   var W = {
-    sunny:  { label:'맑음',     sky:'#FFF4DC', deep:'#B67A1E' },
-    cloudy: { label:'흐림',     sky:'#EDEEF0', deep:'#5F6B76' },
-    rain:   { label:'비',       sky:'#E3EBF3', deep:'#3D6FA0' },
-    storm:  { label:'천둥번개', sky:'#E7E3F0', deep:'#5D4E8C' },
-    snow:   { label:'눈',       sky:'#F2F6F9', deep:'#4E7C9E' }
+    sunny:  { sky:'#FFF4DC', deep:'#B67A1E' },
+    cloudy: { sky:'#EDEEF0', deep:'#5F6B76' },
+    rain:   { sky:'#E3EBF3', deep:'#3D6FA0' },
+    storm:  { sky:'#E7E3F0', deep:'#5D4E8C' },
+    snow:   { sky:'#F2F6F9', deep:'#4E7C9E' }
   };
-  var MSGS = {
-    sunny: [
-      '와, 오늘 마음이 맑음이네요! 이런 좋은 기분은 그냥 흘려보내기 아까워요.\n사진 한 장, 메모 한 줄로 남겨두면 흐린 날의 비상식량이 되거든요.\n\n고흐도 해바라기를 그리던 시절이 가장 행복했다고 해요.\n\n오늘의 맑음은, 지나온 비들이 데려온 날씨예요.\n\n행복은 강도가 아니라 빈도래요. 오늘 같은 날을 알아채는 것, 그게 재능이에요.'
-    ],
-    cloudy: [
-      '구름 낀 날도 하늘은 하늘이에요. 꼭 맑아야만 괜찮은 건 아니에요.\n오늘은 무리해서 걷어내려 하지 말고, 아주 작은 일 하나만 해내면 충분해요.\n\n베토벤은 소리를 잃어가면서도 교향곡을 썼어요. 흐린 날에도 할 수 있는 일은 있어요.\n\n구름은 하늘의 표정일 뿐, 하늘이 사라진 게 아니에요.\n\n흐린 날은 해가 꺼진 날이 아니라, 구름 위에서 여전히 빛나는 날이에요.'
-    ],
-    rain: [
-      '마음에 비가 오는군요. 우산 없이 혼자 서 있지 말고, 제 우산 같이 써요.\n눈물이 나면 그건 마음이 스스로를 씻어내는 중이라는 뜻이에요.\n\n고흐의 별이 빛나는 밤도 그의 가장 어두운 시절에 그려졌어요.\n\n비는 하늘이 우는 게 아니라, 땅을 안아주는 방식이에요.\n\n눈물은 마음이 고장 났다는 증거가 아니라, 마음이 일하고 있다는 증거예요.'
-    ],
-    storm: [
-      '천둥번개가 치는 날은 마음이 아주 큰 소리로 신호를 보내는 거예요.\n그 감정은 틀리지 않았어요. 다만 폭풍 한가운데서는 큰 결정을 내리지 않기로 해요.\n\n이순신 장군에게도 아직 열두 척의 배가 남아 있었어요. 남아 있는 것부터 세어봐요.\n\n천둥은 크지만 짧고, 당신은 작지만 길어요.\n\n마음이 요동치는 건 약해서가 아니라, 그만큼 진심으로 살고 있어서예요.'
-    ],
-    snow: [
-      '마음에 눈이 내려 모든 게 조용하고 멍한 날이 있죠. 억지로 움직이지 않아도 돼요.\n눈 밑에서도 씨앗은 조용히 봄을 준비하고 있으니까요.\n\n헬렌 켈러는 보이지도 들리지도 않는 고요 속에서 자기만의 언어를 찾았어요.\n\n아무것도 느껴지지 않는 날은, 마음이 문을 닫고 스스로를 지키는 중이에요.\n\n눈이 세상의 소리를 삼키듯, 멍한 날은 볼륨을 줄이고 나를 듣는 날이에요.'
-    ]
+
+  /* ================= i18n ================= */
+  var I18N = {
+    ko: {
+      eyebrow: 'PARK BANJANG · 마음 관측소',
+      h1: '오늘의 마음 날씨 체크',
+      bubbleInit: '안녕하세요, 박반장이에요.<br>오늘 마음 날씨는 어때요? 솔직하게 골라도 괜찮아요.',
+      bubbleAfterWeather: function(label){ return '오늘은 <b>' + label + '</b>이군요. 마음 온도랑 오늘의 한 단어도 알려줄래요?'; },
+      bubbleNeedWeather: '먼저 오늘의 마음 날씨를 하나 골라줄래요?',
+      bubbleAck: function(t, w){ return '마음 온도 ' + t + '°' + (w ? ", '" + w + "'" : '') + '까지 잘 받았어요. 답장 보냈으니 천천히 읽어봐요.'; },
+      bubbleAckLow: ' 오늘은 스스로를 꼭 아껴주기로 해요.',
+      bubbleAgain: '지금 마음은 어때요? 아까랑 달라졌을 수도 있잖아요.',
+      step1: '1 · 오늘의 마음 날씨를 골라주세요',
+      step2: '2 · 지금 마음 온도는 몇 도인가요?',
+      step3: '3 · 오늘을 한 단어로 고르면',
+      wlabels: { sunny:'맑음', cloudy:'흐림', rain:'비', storm:'천둥번개', snow:'눈' },
+      words: ['평온','행복','설렘','감사','뿌듯','기대','든든','후련','그럭저럭','지침','불안','답답','서운','울컥','외로움','무기력'],
+      tempHints: ['꽁꽁 얼었어요, 녹여줘야 해요','으슬으슬, 담요가 필요한 온도','딱 사람 사는 온도','따끈따끈, 기분 좋은 온기','활활! 에너지 넘치는 날'],
+      send: '박반장에게 마음 보내기',
+      fromLabel: 'FROM. 박반장',
+      saveCard: '마음 카드 저장하기',
+      makingCard: '카드 만드는 중…',
+      again: '다시 체크하기',
+      logTitle: '나의 마음 기록',
+      clearLog: '기록 지우기',
+      letterTag: '💌 희망레터',
+      letterTitle: '오늘의 마음 날씨,<br>계속 함께 들여다볼까요?',
+      letterDesc: '박반장이 보내는 작은 위로와 희망의 이야기, <b>희망레터</b>를 이메일로 받아보세요. 지친 하루의 끝에 마음이 조금 가벼워지는 편지를 보내드릴게요.',
+      labName: '이름 또는 닉네임',
+      phName: '예) Banjang Park',
+      labEmail: '이메일',
+      consent: '희망레터 발송을 위한 개인정보(이름, 이메일) 수집·이용에 동의합니다. 수집된 정보는 뉴스레터 발송 목적으로만 사용되며, 구독 해지 시 지체 없이 파기됩니다.',
+      subscribe: '희망레터 구독하기',
+      submitting: '신청 중...',
+      doneTitle: '구독 신청이 완료되었어요!',
+      doneText: '곧 첫 희망레터로 인사드릴게요.<br>오늘 마음을 나눠주셔서 진심으로 고마워요.',
+      footer: 'ⓒ 라잇필름 · 박반장과 함께하는 마음 챙김',
+      errEmail: '이메일 주소를 다시 확인해주세요.',
+      errConsent: '개인정보 수집·이용에 동의해주셔야 구독할 수 있어요.',
+      errSend: '전송 중 문제가 생겼어요. 잠시 후 다시 시도해주세요.',
+      noSelect: '(선택 안 함)',
+      modalHint: '이미지를 <b>길게 눌러</b> 사진에 저장하세요<br>(PC에서는 우클릭 → 이미지 저장)',
+      download: '다운로드',
+      close: '닫기',
+      dlAlert: '자동 다운로드가 지원되지 않는 환경이에요. 이미지를 길게 눌러 저장해주세요.',
+      fileName: '박반장_마음날씨_',
+      cardHeading: '오 늘 의  마 음  날 씨',
+      cardWord: function(w){ return "오늘의 한 단어 '" + w + "'"; },
+      cardFrom: 'FROM. 박반장',
+      dateStr: function(d){
+        var days = ['일','월','화','수','목','금','토'];
+        return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()] + '요일';
+      },
+      cardDate: function(d){ return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate(); },
+      MSGS: {
+        sunny: [
+          '와, 오늘 마음이 맑음이네요! 이런 좋은 기분은 그냥 흘려보내기 아까워요.\n사진 한 장, 메모 한 줄로 남겨두면 흐린 날의 비상식량이 되거든요.\n\n고흐도 해바라기를 그리던 시절이 가장 행복했다고 해요.\n\n오늘의 맑음은, 지나온 비들이 데려온 날씨예요.\n\n행복은 강도가 아니라 빈도래요. 오늘 같은 날을 알아채는 것, 그게 재능이에요.\n\n오늘의 맑음, 어떤 순간에 가장 느꼈어요?',
+          '오늘 마음에 햇살이 가득하네요! 이 온기를 마음 서랍 맨 앞칸에 넣어두세요.\n\n모네는 여든이 넘어서도 매일 정원에 나가 빛을 그렸어요. 좋은 빛은 아무리 봐도 질리지 않으니까요.\n\n맑은 날의 기억은 흐린 날의 난로가 돼요.\n\n오늘의 당신, 충분히 눈부셔요.\n\n오늘 마음에 담아두고 싶은 장면 하나를 꼽는다면요?',
+          '마음이 맑은 날이군요! 이런 날은 마음껏 웃어도 돼요.\n\n채플린은 웃음 없는 하루는 낭비한 하루라고 했어요. 오늘은 확실히 낭비하지 않으셨네요.\n\n좋은 기분은 나눌수록 커져요. 오늘 누군가에게 작은 친절 하나 어때요?\n\n당신의 맑음이 누군가에겐 오늘의 날씨가 될 수 있어요.\n\n오늘 당신을 웃게 한 건 무엇이었어요?'
+        ],
+        cloudy: [
+          '구름 낀 날도 하늘은 하늘이에요. 꼭 맑아야만 괜찮은 건 아니에요.\n오늘은 무리해서 걷어내려 하지 말고, 아주 작은 일 하나만 해내면 충분해요.\n\n베토벤은 소리를 잃어가면서도 교향곡을 썼어요. 흐린 날에도 할 수 있는 일은 있어요.\n\n구름은 하늘의 표정일 뿐, 하늘이 사라진 게 아니에요.\n\n흐린 날은 해가 꺼진 날이 아니라, 구름 위에서 여전히 빛나는 날이에요.\n\n오늘 해낼 수 있는 아주 작은 일 하나, 뭐가 있을까요?',
+          '마음이 뿌옇게 흐린 날이네요. 그런 날엔 속도를 늦춰도 괜찮아요.\n\n조선의 김득신은 남들보다 배움이 느렸지만, 같은 글을 만 번 넘게 읽어 당대의 문장가가 되었어요.\n\n흐린 날의 느린 걸음도, 걸음은 걸음이에요.\n\n빨리 가는 사람보다 계속 가는 사람이 멀리 가요.\n\n천천히 가도 괜찮다면, 계속 이어가고 싶은 건 뭐예요?',
+          '오늘은 마음에 구름이 좀 껴 있군요. 억지로 밝아지지 않아도 돼요.\n\n모지스 할머니는 일흔여섯에 처음 붓을 들었고, 백 세가 넘도록 천 점이 넘는 그림을 남겼어요.\n\n흐린 오후에도 시작할 수 있는 일은 있어요. 아주 작은 것부터요.\n\n늦은 때란 없어요. 흐린 날에도 씨앗은 심을 수 있으니까요.\n\n오늘 심어볼 수 있는 아주 작은 씨앗은 뭘까요?'
+        ],
+        rain: [
+          '마음에 비가 오는군요. 우산 없이 혼자 서 있지 말고, 제 우산 같이 써요.\n눈물이 나면 그건 마음이 스스로를 씻어내는 중이라는 뜻이에요.\n\n고흐의 별이 빛나는 밤도 그의 가장 어두운 시절에 그려졌어요.\n\n비는 하늘이 우는 게 아니라, 땅을 안아주는 방식이에요.\n\n눈물은 마음이 고장 났다는 증거가 아니라, 마음이 일하고 있다는 증거예요.\n\n지금 마음의 비는 어떤 비예요? 소나기일까요, 가랑비일까요?',
+          '마음에 빗방울이 떨어지는 날이네요. 젖어도 괜찮아요, 마를 수 있으니까요.\n\n프리다 칼로는 침대에 누운 채로도 천장에 거울을 달고 자신을 그렸어요. 아픔이 그녀의 붓을 멈추지 못했죠.\n\n아픈 자리에서도 색은 피어나요.\n\n오늘의 비가 내일의 정원을 적시고 있는 중이에요.\n\n당신의 정원에는 어떤 꽃이 피면 좋겠어요?',
+          '비 오는 마음, 잘 도착했어요. 혼자 다 맞지 않아도 돼요.\n\n박완서 작가는 마흔에 첫 소설을 냈어요. 살아내며 흘린 눈물이 훗날 전부 문장이 되었죠.\n\n지금의 눈물도 언젠가 당신의 이야기가 될 거예요.\n\n비 온 뒤의 땅이 더 단단해진다는 말, 마음에도 통해요.\n\n언젠가 오늘이 이야기가 된다면, 어떤 제목을 붙이고 싶어요?'
+        ],
+        storm: [
+          '천둥번개가 치는 날은 마음이 아주 큰 소리로 신호를 보내는 거예요.\n그 감정은 틀리지 않았어요. 다만 폭풍 한가운데서는 큰 결정을 내리지 않기로 해요.\n\n이순신 장군에게도 아직 열두 척의 배가 남아 있었어요. 남아 있는 것부터 세어봐요.\n\n천둥은 크지만 짧고, 당신은 작지만 길어요.\n\n마음이 요동치는 건 약해서가 아니라, 그만큼 진심으로 살고 있어서예요.\n\n지금 당신에게 남아 있는 것, 하나만 꼽는다면 뭐예요?',
+          '마음속에 폭풍이 몰아치는 날이군요. 지금은 버티는 것만으로 충분해요.\n\n만델라는 27년의 감옥에서도 희망을 놓지 않았고, 나와서 세상을 바꿨어요.\n\n폭풍의 길이가 당신의 끝을 정하지 않아요.\n\n오늘은 이기려 하지 말고, 지나가게 두세요. 폭풍은 머물지 않아요.\n\n이 폭풍이 지나가면, 제일 먼저 하고 싶은 게 있나요?',
+          '우르릉, 마음이 크게 흔들리는 날이네요. 그 소리, 여기까지 잘 들려요.\n\n스티븐 호킹은 몸이 조금씩 멈춰가는 중에도 우주의 끝을 탐구했어요.\n\n폭풍 속에서도 생각은 자유로울 수 있어요.\n\n지금 흔들리는 건 당신이 무너지고 있다는 게 아니라, 견디고 있다는 뜻이에요.\n\n폭풍 속에서도 자유롭게 떠올릴 수 있는 생각 하나는 뭐예요?'
+        ],
+        snow: [
+          '마음에 눈이 내려 모든 게 조용하고 멍한 날이 있죠. 억지로 움직이지 않아도 돼요.\n눈 밑에서도 씨앗은 조용히 봄을 준비하고 있으니까요.\n\n헬렌 켈러는 보이지도 들리지도 않는 고요 속에서 자기만의 언어를 찾았어요.\n\n아무것도 느껴지지 않는 날은, 마음이 문을 닫고 스스로를 지키는 중이에요.\n\n눈이 세상의 소리를 삼키듯, 멍한 날은 볼륨을 줄이고 나를 듣는 날이에요.\n\n볼륨을 줄이고 들어보면, 지금 마음은 뭐라고 말하고 있어요?',
+          '마음이 하얗게 덮여 고요한 날이군요. 그 고요함도 마음의 계절이에요.\n\n정약용은 유배지의 기나긴 고요 속에서 500권이 넘는 책을 썼어요.\n\n멈춘 듯한 시간에도, 무언가는 조용히 쌓이고 있어요.\n\n지금은 아무것도 안 하는 게 아니라, 눈처럼 소복이 쌓이는 중이에요.\n\n이 고요한 시간에 조용히 쌓이고 있는 건 뭘까요?',
+          '마음에 눈이 소복이 내렸네요. 차갑고 멍한 날, 잘 버티고 있어요.\n\n조앤 롤링은 인생의 바닥이라 느꼈던 시절, 그 바닥을 딛고 해리 포터를 썼어요.\n\n바닥은 꺼지는 곳이 아니라, 다시 딛고 서는 곳이에요.\n\n겨울눈(冬芽)이라는 말 알아요? 나무는 겨울에도 봄에 피울 눈을 이미 품고 있대요. 당신도요.\n\n당신이 품고 있는 겨울눈은 어떤 봄을 기다리고 있을까요?'
+        ]
+      },
+      TIPS: {
+        sunny: '오늘의 행복 한컷 · 지금 이 순간을 한 줄로 기록해보기',
+        cloudy: '오늘의 행복 한컷 · 따뜻한 음료 한 잔 천천히 마시기',
+        rain: '오늘의 행복 한컷 · 좋아하는 노래 한 곡 온전히 듣기',
+        storm: '오늘의 행복 한컷 · 심호흡 세 번, 창문 열어 환기하기',
+        snow: '오늘의 행복 한컷 · 담요 덮고 5분만 아무것도 안 하기'
+      }
+    },
+    en: {
+      eyebrow: 'PARK BANJANG · Heart Weather Station',
+      h1: "Today's Heart Weather Check",
+      bubbleInit: "Hi, I'm Banjang Park.<br>How's your heart's weather today? It's okay to be honest.",
+      bubbleAfterWeather: function(label){ return "So today is <b>" + label + "</b>. Will you tell me your heart's temperature and one word for today?"; },
+      bubbleNeedWeather: "Could you pick today's heart weather first?",
+      bubbleAck: function(t, w){ return "Heart temperature " + t + "°" + (w ? ", '" + w + "'" : '') + " — got it all. I've sent a reply, take your time reading it."; },
+      bubbleAckLow: ' Please be extra gentle with yourself today.',
+      bubbleAgain: "How's your heart now? It might have changed since before.",
+      step1: "1 · Pick today's heart weather",
+      step2: "2 · What's your heart's temperature right now?",
+      step3: '3 · One word for today',
+      wlabels: { sunny:'Sunny', cloudy:'Cloudy', rain:'Rain', storm:'Storm', snow:'Snow' },
+      words: ['Calm','Happy','Excited','Grateful','Proud','Hopeful','Reassured','Relieved','So-so','Drained','Anxious','Stifled','Hurt','Choked up','Lonely','Listless'],
+      tempHints: ['Frozen solid — needs thawing','Chilly — blanket weather','Just right for living','Warm and cozy','Blazing! Full of energy'],
+      send: 'Send my heart to Banjang',
+      fromLabel: 'FROM. Banjang Park',
+      saveCard: 'Save my heart card',
+      makingCard: 'Making your card…',
+      again: 'Check again',
+      logTitle: 'My heart log',
+      clearLog: 'Clear log',
+      letterTag: '💌 Hope Letter',
+      letterTitle: "Shall we keep checking in<br>on your heart's weather?",
+      letterDesc: "Receive <b>Hope Letter</b> — small notes of comfort and hope from Banjang Park — in your inbox. A letter to make your heart a little lighter at the end of a tiring day.",
+      labName: 'Name or nickname',
+      phName: 'e.g. Banjang Park',
+      labEmail: 'Email',
+      consent: 'I agree to the collection and use of my personal information (name, email) for sending Hope Letter. It will be used only for the newsletter and deleted promptly upon unsubscribing.',
+      subscribe: 'Subscribe to Hope Letter',
+      submitting: 'Submitting...',
+      doneTitle: "You're subscribed!",
+      doneText: 'Your first Hope Letter is on its way.<br>Thank you so much for sharing your heart today.',
+      footer: 'ⓒ LIGHT FILM · Heart care with Banjang Park',
+      errEmail: 'Please check your email address.',
+      errConsent: 'Please agree to the privacy terms to subscribe.',
+      errSend: 'Something went wrong. Please try again shortly.',
+      noSelect: '(not selected)',
+      modalHint: '<b>Press and hold</b> the image to save it<br>(On PC: right-click → Save image)',
+      download: 'Download',
+      close: 'Close',
+      dlAlert: "Auto-download isn't supported here. Press and hold the image to save it.",
+      fileName: 'BanjangPark_HeartWeather_',
+      cardHeading: "T O D A Y ' S   H E A R T   W E A T H E R",
+      cardWord: function(w){ return "One word for today: '" + w + "'"; },
+      cardFrom: 'FROM. Banjang Park',
+      dateStr: function(d){
+        var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+      },
+      cardDate: function(d){ return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate(); },
+      MSGS: {
+        sunny: [
+          "Wow, your heart is sunny today! A feeling this good is too precious to just let slip away.\nSave it — one photo, one line in a note — and it becomes emergency rations for a cloudy day.\n\nEven van Gogh said he was happiest in the days he painted sunflowers.\n\nToday's sunshine is weather carried in by all the rains you've come through.\n\nHappiness is about frequency, not intensity. Noticing a day like today — that's a talent.\n\nWhen did you feel today's sunshine the most?",
+          "Your heart is full of sunshine today! Tuck this warmth into the front drawer of your heart.\n\nMonet was still walking out to his garden to paint the light well past eighty. Good light never gets old, no matter how long you look.\n\nMemories of sunny days become a fireplace for cloudy ones.\n\nYou, today — properly radiant.\n\nIf you could keep one scene from today, which would it be?",
+          "A clear-hearted day! On days like this, laugh as much as you want.\n\nChaplin said a day without laughter is a day wasted. You clearly haven't wasted today.\n\nGood feelings grow when shared. How about one small kindness for someone today?\n\nYour sunshine might just become someone else's weather.\n\nWhat made you laugh today?"
+        ],
+        cloudy: [
+          "A cloudy day is still the sky. You don't have to be sunny to be okay.\nDon't force the clouds away today — getting one small thing done is enough.\n\nBeethoven kept writing symphonies even as he lost his hearing. There are things you can do on cloudy days too.\n\nClouds are just the sky's expression — the sky hasn't gone anywhere.\n\nA cloudy day isn't a day the sun went out; it's a day the sun still shines above the clouds.\n\nWhat's one tiny thing you could get done today?",
+          "A hazy, overcast heart today. On days like this, it's okay to slow down.\n\nKim Deuk-sin, a scholar of old Korea, learned slower than everyone around him — so he read the same texts over ten thousand times, and became one of the finest writers of his age.\n\nA slow step on a cloudy day is still a step.\n\nIt's not the fast who go far — it's the ones who keep going.\n\nIf slow is okay, what would you like to keep going with?",
+          "Some clouds in your heart today. You don't have to force the brightness.\n\nGrandma Moses first picked up a paintbrush at seventy-six, and left over a thousand paintings by the time she passed a hundred.\n\nEven on a grey afternoon, there's something you can begin. Start tiny.\n\nThere's no such thing as too late. Seeds can be planted on cloudy days too.\n\nWhat tiny seed could you plant today?"
+        ],
+        rain: [
+          "It's raining in your heart. Don't stand alone without an umbrella — come share mine.\nIf tears come, it means your heart is washing itself clean.\n\nVan Gogh's The Starry Night was painted in his darkest season.\n\nRain isn't the sky crying — it's the sky's way of embracing the earth.\n\nTears aren't proof that your heart is broken; they're proof that it's working.\n\nWhat kind of rain is falling in your heart — a passing shower, or a soft drizzle?",
+          "Raindrops falling on your heart today. It's okay to get wet — you can always dry off.\n\nFrida Kahlo hung a mirror over her bed and kept painting herself even while she couldn't rise from it. Pain never managed to stop her brush.\n\nColor can bloom even from the places that hurt.\n\nToday's rain is busy watering tomorrow's garden.\n\nWhat flowers would you like to see bloom in your garden?",
+          "Your rainy heart arrived safely here. You don't have to stand in it all alone.\n\nThe novelist Park Wan-suh published her first novel at forty. Every tear from the life she'd survived became her sentences.\n\nToday's tears will someday become your story too.\n\nThey say the ground grows firmer after rain — hearts work that way too.\n\nIf today became a story someday, what title would you give it?"
+        ],
+        storm: [
+          "On days of thunder and lightning, your heart is sending a signal at full volume.\nThat feeling isn't wrong. Just promise me one thing — no big decisions in the middle of a storm.\n\nAdmiral Yi Sun-sin still had twelve ships left. Start by counting what remains.\n\nThunder is loud but brief. You are small but lasting.\n\nA shaken heart isn't weakness — it's proof of how sincerely you're living.\n\nWhat's one thing that still remains with you?",
+          "A storm is raging in your heart. Right now, just holding on is enough.\n\nMandela never let go of hope through 27 years in prison — and then he walked out and changed the world.\n\nThe length of the storm does not decide your ending.\n\nDon't try to win today. Just let it pass. Storms never stay.\n\nWhen this storm passes, what's the first thing you'd like to do?",
+          "Rumble, rumble — your heart is shaking hard today. I can hear it from here.\n\nStephen Hawking kept exploring the edges of the universe even as his body slowly went still.\n\nEven inside a storm, your mind can stay free.\n\nThe shaking doesn't mean you're collapsing — it means you're withstanding.\n\nWhat's one thought you can still wander to freely, even inside the storm?"
+        ],
+        snow: [
+          "Some days snow falls on the heart and everything goes quiet and numb. You don't have to force yourself to move.\nEven under the snow, seeds are quietly preparing for spring.\n\nHelen Keller found her own language within a silence where she could neither see nor hear.\n\nA day when you feel nothing is your heart closing its doors to protect itself.\n\nJust as snow swallows the world's noise, a numb day is a day to turn down the volume and listen to yourself.\n\nIf you turn the volume down and listen — what is your heart saying right now?",
+          "Your heart lies quiet under a blanket of white today. That stillness is one of the heart's seasons too.\n\nJeong Yak-yong wrote over five hundred books in the long silence of his exile.\n\nEven in time that seems to stand still, something is quietly piling up.\n\nYou're not doing nothing right now — you're accumulating, softly, like snow.\n\nWhat might be quietly piling up in this stillness?",
+          "Snow has settled thick on your heart. A cold, numb day — and you're holding up well.\n\nJ.K. Rowling wrote Harry Potter standing on what she called the rock bottom of her life — and it became her foundation.\n\nThe bottom isn't where you sink. It's where you plant your feet and stand again.\n\nDid you know trees carry winter buds? All through winter, they already hold the buds they'll open in spring. So do you.\n\nWhat kind of spring is your winter bud waiting for?"
+        ]
+      },
+      TIPS: {
+        sunny: "Today's happy moment · Write one line about this very moment",
+        cloudy: "Today's happy moment · Slowly sip a warm drink",
+        rain: "Today's happy moment · Listen to one favorite song, start to finish",
+        storm: "Today's happy moment · Three deep breaths, open a window",
+        snow: "Today's happy moment · Wrap up in a blanket and do nothing for 5 minutes"
+      }
+    }
   };
-  var TIPS = {
-    sunny: '오늘의 행복 한컷 · 지금 이 순간을 한 줄로 기록해보기',
-    cloudy: '오늘의 행복 한컷 · 따뜻한 음료 한 잔 천천히 마시기',
-    rain: '오늘의 행복 한컷 · 좋아하는 노래 한 곡 온전히 듣기',
-    storm: '오늘의 행복 한컷 · 심호흡 세 번, 창문 열어 환기하기',
-    snow: '오늘의 행복 한컷 · 담요 덮고 5분만 아무것도 안 하기'
-  };
+
+  var lang = 'ko';
+  try { lang = localStorage.getItem('banjang_lang') || 'ko'; } catch(e){}
+  function T(){ return I18N[lang]; }
 
   var bubble = document.getElementById('bubble');
   var charImg = document.getElementById('char');
   var fx = document.getElementById('fx');
-  var now = new Date();
-  var days = ['일','월','화','수','목','금','토'];
-  document.getElementById('today').textContent =
-    now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
+
+  function buildChips(){
+    var chipsBox = document.getElementById('chips');
+    chipsBox.querySelectorAll('button').forEach(function(b, i){
+      b.textContent = T().words[i];
+    });
+  }
+
+  function updateTempHint(){
+    var t = Math.round(document.getElementById('temp').value);
+    var h = T().tempHints;
+    document.getElementById('temphint').textContent =
+      t <= 15 ? h[0] : t <= 35 ? h[1] : t <= 65 ? h[2] : t <= 85 ? h[3] : h[4];
+  }
+
+  function applyLang(){
+    var t = T();
+    document.documentElement.lang = lang;
+    document.getElementById('eyebrow').textContent = t.eyebrow;
+    document.getElementById('h1title').textContent = t.h1;
+    document.getElementById('today').textContent = t.dateStr(new Date());
+    document.getElementById('step1').textContent = t.step1;
+    document.getElementById('step2').textContent = t.step2;
+    document.getElementById('step3').textContent = t.step3;
+    document.querySelectorAll('.wlab').forEach(function(s){
+      s.textContent = t.wlabels[s.getAttribute('data-wl')];
+    });
+    buildChips();
+    updateTempHint();
+    document.getElementById('send').textContent = t.send;
+    document.getElementById('fromlabel').textContent = t.fromLabel;
+    document.getElementById('saveimg').textContent = t.saveCard;
+    document.getElementById('again').textContent = t.again;
+    document.getElementById('logtitle').textContent = t.logTitle;
+    document.getElementById('clearlog').textContent = t.clearLog;
+    document.getElementById('letterTag').textContent = t.letterTag;
+    document.getElementById('letterTitle').innerHTML = t.letterTitle;
+    document.getElementById('letterDesc').innerHTML = t.letterDesc;
+    document.getElementById('labName').textContent = t.labName;
+    document.getElementById('fName').placeholder = t.phName;
+    document.getElementById('labEmail').textContent = t.labEmail;
+    document.getElementById('consentText').textContent = t.consent;
+    document.getElementById('subBtn').textContent = t.subscribe;
+    document.getElementById('doneTitle').textContent = t.doneTitle;
+    document.getElementById('doneText').innerHTML = t.doneText;
+    document.getElementById('footerText').textContent = t.footer;
+    document.getElementById('modalHintP').innerHTML = t.modalHint;
+    document.getElementById('dlbtn').textContent = t.download;
+    document.getElementById('closemodal').textContent = t.close;
+    // 결과가 열려 있으면 현재 언어로 메시지 갱신
+    if (weather && document.getElementById('result').style.display === 'block') {
+      lastMsg = t.MSGS[weather][lastMsgIdx] || t.MSGS[weather][0];
+      lastTip = t.TIPS[weather];
+      document.getElementById('msg').textContent = lastMsg;
+      document.getElementById('tip').textContent = lastTip;
+    }
+    // 말풍선 초기화(상태 유지가 애매하므로 인사말로)
+    if (!weather) bubble.innerHTML = t.bubbleInit;
+    renderLog();
+    document.getElementById('langKo').classList.toggle('on', lang === 'ko');
+    document.getElementById('langEn').classList.toggle('on', lang === 'en');
+  }
+
+  document.getElementById('langKo').addEventListener('click', function(){
+    lang = 'ko'; try{ localStorage.setItem('banjang_lang','ko'); }catch(e){}
+    applyLang();
+  });
+  document.getElementById('langEn').addEventListener('click', function(){
+    lang = 'en'; try{ localStorage.setItem('banjang_lang','en'); }catch(e){}
+    applyLang();
+  });
 
   function pick(container, btn){
     container.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
@@ -337,7 +571,6 @@
   }
   function setFx(w){
     clearFx();
-    var vw = window.innerWidth;
     if (w === 'sunny') {
       spawn(function(d){
         var s = 6 + Math.random()*10;
@@ -409,43 +642,44 @@
       pick(wgrid, b);
       document.body.style.background = W[weather].sky;
       setFx(weather);
-      bubble.innerHTML = '오늘은 <b>' + W[weather].label + '</b>이군요. 마음 온도랑 오늘의 한 단어도 알려줄래요?';
+      bubble.innerHTML = T().bubbleAfterWeather(T().wlabels[weather]);
     });
   });
 
   var chips = document.getElementById('chips');
   chips.querySelectorAll('button').forEach(function(b){
     b.addEventListener('click', function(){
-      word = b.getAttribute('data-word');
+      wordIdx = parseInt(b.getAttribute('data-idx'), 10);
       pick(chips, b);
     });
   });
 
+  function currentWord(){
+    return (wordIdx === null || isNaN(wordIdx)) ? '' : T().words[wordIdx];
+  }
+
   var temp = document.getElementById('temp');
-  var hint = document.getElementById('temphint');
   temp.addEventListener('input', function(){
     var t = Math.round(temp.value);
     document.getElementById('tempval').textContent = t + '°';
-    hint.textContent = t <= 15 ? '꽁꽁 얼었어요, 녹여줘야 해요' :
-                       t <= 35 ? '으슬으슬, 담요가 필요한 온도' :
-                       t <= 65 ? '딱 사람 사는 온도' :
-                       t <= 85 ? '따끈따끈, 기분 좋은 온기' : '활활! 에너지 넘치는 날';
+    updateTempHint();
   });
 
   document.getElementById('send').addEventListener('click', function(e){
     if (!weather) {
-      bubble.textContent = '먼저 오늘의 마음 날씨를 하나 골라줄래요?';
+      bubble.textContent = T().bubbleNeedWeather;
       return;
     }
     var t = Math.round(temp.value);
-    var arr = MSGS[weather];
-    lastMsg = arr[Math.floor(Math.random() * arr.length)];
-    lastTip = TIPS[weather];
+    var arr = T().MSGS[weather];
+    lastMsgIdx = Math.floor(Math.random() * arr.length);
+    lastMsg = arr[lastMsgIdx];
+    lastTip = T().TIPS[weather];
     document.getElementById('msg').textContent = lastMsg;
     document.getElementById('tip').textContent = lastTip;
     document.getElementById('result').style.display = 'block';
-    var ack = '마음 온도 ' + t + '°' + (word ? ", '" + word + "'" : '') + '까지 잘 받았어요. 답장 보냈으니 천천히 읽어봐요.';
-    if (t <= 30) ack += ' 오늘은 스스로를 꼭 아껴주기로 해요.';
+    var ack = T().bubbleAck(t, currentWord());
+    if (t <= 30) ack += T().bubbleAckLow;
     bubble.textContent = ack;
     charImg.classList.remove('happy'); void charImg.offsetWidth; charImg.classList.add('happy');
     var r = this.getBoundingClientRect();
@@ -457,7 +691,7 @@
 
   document.getElementById('again').addEventListener('click', function(){
     document.getElementById('result').style.display = 'none';
-    bubble.textContent = '지금 마음은 어때요? 아까랑 달라졌을 수도 있잖아요.';
+    bubble.textContent = T().bubbleAgain;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -468,7 +702,7 @@
     catch(e){ return memLog; }
   }
   function saveLog(t){
-    var entry = { w: weather, t: t, word: word || '', ts: Date.now() };
+    var entry = { w: weather, t: t, wi: (wordIdx === null ? -1 : wordIdx), ts: Date.now() };
     try {
       var list = JSON.parse(localStorage.getItem('banjang_log') || '[]');
       list.unshift(entry);
@@ -487,7 +721,11 @@
       var div = document.createElement('div');
       div.className = 'log-item';
       var left = document.createElement('span');
-      left.textContent = W[en.w].label + ' · ' + en.t + '°' + (en.word ? ' · ' + en.word : '');
+      var wLabel = T().wlabels[en.w] || '';
+      var wWord = '';
+      if (typeof en.wi === 'number' && en.wi >= 0) wWord = T().words[en.wi];
+      else if (en.word) wWord = en.word; // 이전 형식 호환
+      left.textContent = wLabel + ' · ' + en.t + '°' + (wWord ? ' · ' + wWord : '');
       var right = document.createElement('span');
       right.className = 'when';
       right.textContent = (d.getMonth()+1) + '/' + d.getDate() + ' ' +
@@ -501,18 +739,17 @@
     memLog = [];
     renderLog();
   });
-  renderLog();
 
-  /* ---------- share card (canvas 1080x1350, instagram 4:5) ---------- */
+  /* ---------- share card (canvas 1080x1350) ---------- */
   var modal = document.createElement('div');
   modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(40,32,28,0.6);z-index:50;padding:24px 16px;overflow:auto;';
   modal.innerHTML =
     '<div style="max-width:380px;margin:0 auto;background:#fff;border-radius:18px;padding:16px;text-align:center;">' +
-    '<img id="cardimg" style="width:100%;border-radius:12px;display:block;margin-bottom:12px;" alt="마음 카드">' +
-    '<p style="font-size:13px;color:#7A6F68;line-height:1.6;margin-bottom:12px;">이미지를 <b>길게 눌러</b> 사진에 저장하세요<br>(PC에서는 우클릭 → 이미지 저장)</p>' +
+    '<img id="cardimg" style="width:100%;border-radius:12px;display:block;margin-bottom:12px;" alt="heart card">' +
+    '<p id="modalHintP" style="font-size:13px;color:#7A6F68;line-height:1.6;margin-bottom:12px;"></p>' +
     '<div style="display:flex;gap:8px;justify-content:center;">' +
-    '<button type="button" id="dlbtn" style="background:#ED6FA5;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:14px;cursor:pointer;">다운로드</button>' +
-    '<button type="button" id="closemodal" style="background:none;border:1.5px solid #E9DFD6;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:14px;color:#7A6F68;cursor:pointer;">닫기</button>' +
+    '<button type="button" id="dlbtn" style="background:#ED6FA5;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:14px;cursor:pointer;"></button>' +
+    '<button type="button" id="closemodal" style="background:none;border:1.5px solid #E9DFD6;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:14px;color:#7A6F68;cursor:pointer;"></button>' +
     '</div></div>';
   document.body.appendChild(modal);
   var lastDataUrl = '';
@@ -526,13 +763,13 @@
       var blob = new Blob([arr], { type: 'image/png' });
       var d3 = new Date();
       var a = document.createElement('a');
-      a.download = '박반장_마음날씨_' + d3.getFullYear() + (d3.getMonth()+1) + d3.getDate() + '.png';
+      a.download = T().fileName + d3.getFullYear() + (d3.getMonth()+1) + d3.getDate() + '.png';
       a.href = URL.createObjectURL(blob);
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     } catch(err) {
-      alert('자동 다운로드가 지원되지 않는 환경이에요. 이미지를 길게 눌러 저장해주세요.');
+      alert(T().dlAlert);
     }
   });
 
@@ -566,32 +803,37 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9B8F86';
     ctx.font = '400 28px "Gowun Dodum", sans-serif';
-    ctx.fillText('오 늘 의  마 음  날 씨', cw/2, 155 + ih + 50);
+    ctx.fillText(T().cardHeading, cw/2, 155 + ih + 50);
 
     ctx.fillStyle = wInfo.deep;
     ctx.font = '700 68px "Gowun Batang", serif';
     var t = Math.round(temp.value);
-    ctx.fillText(wInfo.label + ' · ' + t + '°', cw/2, 155 + ih + 138);
+    ctx.fillText(T().wlabels[weather] + ' · ' + t + '°', cw/2, 155 + ih + 138);
 
-    if (word) {
+    var cw2 = currentWord();
+    if (cw2) {
       ctx.fillStyle = '#B5386F';
       ctx.font = '400 30px "Gowun Dodum", sans-serif';
-      ctx.fillText("오늘의 한 단어 '" + word + "'", cw/2, 155 + ih + 190);
+      ctx.fillText(T().cardWord(cw2), cw/2, 155 + ih + 190);
     }
 
     ctx.fillStyle = '#3A3330';
     ctx.font = '400 28px "Gowun Batang", serif';
     var maxW = cw - 220, lh = 44;
-    var y = 155 + ih + (word ? 255 : 235);
+    var y = 155 + ih + (cw2 ? 255 : 235);
     var paras = lastMsg.split('\n');
     var clipped = false;
+    // 언어별 줄바꿈: 한국어는 글자 단위, 영어는 단어 단위
+    var units;
     for (var p = 0; p < paras.length && !clipped; p++) {
       if (paras[p] === '') { y += lh * 0.45; continue; }
-      var line = '', chars = paras[p].split('');
-      for (var i = 0; i < chars.length; i++) {
-        var test = line + chars[i];
+      units = (lang === 'en') ? paras[p].split(' ') : paras[p].split('');
+      var joiner = (lang === 'en') ? ' ' : '';
+      var line = '';
+      for (var i = 0; i < units.length; i++) {
+        var test = line ? line + joiner + units[i] : units[i];
         if (ctx.measureText(test).width > maxW) {
-          ctx.fillText(line, cw/2, y); y += lh; line = chars[i];
+          ctx.fillText(line, cw/2, y); y += lh; line = units[i];
         } else line = test;
         if (y > ch - 200) { line += '…'; clipped = true; break; }
       }
@@ -601,7 +843,7 @@
     var d2 = new Date();
     ctx.fillStyle = '#9B8F86';
     ctx.font = '400 26px "Gowun Dodum", sans-serif';
-    ctx.fillText(d2.getFullYear() + '. ' + (d2.getMonth()+1) + '. ' + d2.getDate() + '  ·  FROM. 박반장', cw/2, ch - 130);
+    ctx.fillText(T().cardDate(d2) + '  ·  ' + T().cardFrom, cw/2, ch - 130);
 
     lastDataUrl = c.toDataURL('image/png');
     document.getElementById('cardimg').src = lastDataUrl;
@@ -610,8 +852,8 @@
 
   document.getElementById('saveimg').addEventListener('click', function(){
     var btn = this;
-    btn.textContent = '카드 만드는 중…';
-    var proceed = function(){ drawCard(); btn.textContent = '마음 카드 저장하기'; };
+    btn.textContent = T().makingCard;
+    var proceed = function(){ drawCard(); btn.textContent = T().saveCard; };
     if (document.fonts && document.fonts.load) {
       Promise.all([
         document.fonts.load('700 84px "Gowun Batang"'),
@@ -625,8 +867,7 @@
 
   // ============================================================
   //  희망레터 구독 → 구글 시트 저장
-  //  ⚠️ 아래 URL을 Google Apps Script 배포 URL로 교체하세요.
-  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxXUbSdKsZCXCtkSPk4s8sTjwfryMuUdNBC2HnUIfSTaJSKM-n0-gpN8F8hy1yyJyd/exec";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzE8H82aZhlYdJFIBssYHhct2a16LbgYk8REX3LrCaZm7KYIAVFQi7qdoOvvPZy1o_4/exec";
   // ============================================================
 
   var subBtn = document.getElementById('subBtn');
@@ -637,22 +878,23 @@
     msg.className = 'letter-msg';
 
     if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      msg.textContent = '이메일 주소를 다시 확인해주세요.'; msg.classList.add('err'); return;
+      msg.textContent = T().errEmail; msg.classList.add('err'); return;
     }
     if(!document.getElementById('fConsent').checked){
-      msg.textContent = '개인정보 수집·이용에 동의해주셔야 구독할 수 있어요.'; msg.classList.add('err'); return;
+      msg.textContent = T().errConsent; msg.classList.add('err'); return;
     }
 
-    subBtn.disabled = true; subBtn.textContent = '신청 중...';
+    subBtn.disabled = true; subBtn.textContent = T().submitting;
 
     fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({
         name: name || '-',
         email: email,
-        weather: weather ? W[weather].label : '(선택 안 함)',
+        weather: weather ? T().wlabels[weather] : T().noSelect,
         temp: document.getElementById('temp') ? document.getElementById('temp').value : '',
-        word: word || ''
+        word: currentWord(),
+        lang: lang
       }),
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }
     })
@@ -662,11 +904,14 @@
       document.getElementById('letter').scrollIntoView({behavior:'smooth', block:'center'});
     })
     .catch(function(){
-      msg.textContent = '전송 중 문제가 생겼어요. 잠시 후 다시 시도해주세요.';
+      msg.textContent = T().errSend;
       msg.classList.add('err');
-      subBtn.disabled = false; subBtn.textContent = '희망레터 구독하기';
+      subBtn.disabled = false; subBtn.textContent = T().subscribe;
     });
   });
+
+  /* ---------- init ---------- */
+  applyLang();
 })();
 </script>
 </body>
