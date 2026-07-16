@@ -74,7 +74,6 @@
     font-size:14.5px;line-height:1.75;color:#6B5A2E;position:relative;
   }
   .banjang b{display:block;font-size:12.5px;letter-spacing:.1em;color:#C08A1E;margin-bottom:6px;}
-  .count{margin-top:16px;text-align:center;font-size:13px;color:#8AA0B8;}
 
   /* 구름 디바이더 */
   .divider{
@@ -129,26 +128,6 @@
   footer{
     margin-top:48px;text-align:center;font-size:12.5px;color:#93A6BC;line-height:1.8;
   }
-  #brand{cursor:default;user-select:none;}
-
-  /* 관리자 */
-  .admin{
-    display:none;margin-top:26px;background:#fff;border-radius:22px;padding:26px 22px;
-    box-shadow:0 14px 36px rgba(43,58,85,.14);border:2px dashed var(--mist);
-  }
-  .admin.show{display:block;}
-  .admin h2{font-size:18px;font-weight:700;}
-  .admin .stat{margin-top:10px;font-size:13.5px;color:#5A6E88;line-height:1.8;}
-  .admin table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}
-  .admin th,.admin td{padding:8px 6px;border-bottom:1px solid #EAF0F6;text-align:left;word-break:break-all;}
-  .admin th{color:#7B93AE;font-weight:700;font-size:12px;}
-  .arow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
-  .abtn{
-    border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;
-    padding:10px 16px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;
-  }
-  .abtn.warn{border-color:#C4483C;color:#C4483C;}
-  .amsg{margin-top:10px;font-size:13px;color:#2E7D4F;}
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;}
@@ -180,7 +159,6 @@
     <h2 id="rTitle"></h2>
     <p id="rBody"></p>
     <div class="banjang"><b>박반장의 한마디</b><span id="rQuote"></span></div>
-    <p class="count" id="rCount"></p>
   </div>
 
   <div class="divider">☁ ☁ ☁</div>
@@ -193,7 +171,7 @@
     <div id="formArea">
       <div class="field">
         <label for="fName">이름 또는 닉네임</label>
-        <input id="fName" type="text" placeholder="예) 미나" autocomplete="name">
+        <input id="fName" type="text" placeholder="예) Banjang Park" autocomplete="name">
       </div>
       <div class="field">
         <label for="fEmail">이메일</label>
@@ -214,25 +192,20 @@
     </div>
   </section>
 
-  <div class="admin" id="admin">
-    <h2>🔐 관리자 · 구독자 명단</h2>
-    <p class="stat" id="aStat"></p>
-    <table><thead><tr><th>#</th><th>이름</th><th>이메일</th><th>시간</th></tr></thead><tbody id="aBody"></tbody></table>
-    <div class="arow">
-      <button class="abtn" id="aCopy">CSV 복사</button>
-      <button class="abtn" id="aRefresh">새로고침</button>
-      <button class="abtn warn" id="aClose">닫기</button>
-    </div>
-    <p class="amsg" id="aMsg"></p>
-  </div>
-
   <footer>
-    <span id="brand">ⓒ LIGHT FILM · Banjang Park</span><br>
+    ⓒ LIGHT FILM · Banjang Park<br>
     마음이 힘든 날에도, 당신은 혼자가 아니에요.
   </footer>
 </div>
 
 <script>
+// ============================================================
+//  신청이 도착할 이메일 주소 (FormSubmit 자동 전송)
+const FORM_ENDPOINT = "https://formsubmit.co/comtv119@gmail.com";
+//  신청 완료 후 다시 돌아올 이 앱의 주소
+const RETURN_URL = "https://spirea77.github.io/weather/?thanks=1";
+// ============================================================
+
 const WEATHER = {
   sunny:{emo:'☀️',title:'마음이 맑음이시군요!',
     body:'좋은 기운이 가득한 날이네요. 이런 날의 따뜻함을 마음속에 잘 담아두세요. 흐린 날이 찾아와도 오늘의 햇살이 당신을 지켜줄 거예요.',
@@ -254,15 +227,21 @@ const WEATHER = {
     quote:'"당신이 견뎌낸 모든 비가, 오늘의 무지개가 되었어요."'}
 };
 
+const WLABEL = {
+  sunny:'☀️ 맑음', partly:'⛅ 구름조금', cloudy:'☁️ 흐림',
+  rainy:'🌧️ 비', storm:'⛈️ 천둥번개', rainbow:'🌈 무지개'
+};
+
 const $ = id => document.getElementById(id);
-let checkedIn = false;
+let selectedWeather = '';
 
 // ---------- 마음 날씨 체크인 ----------
 document.querySelectorAll('.wbtn').forEach(btn=>{
-  btn.addEventListener('click', async ()=>{
+  btn.addEventListener('click', ()=>{
     document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     const w = btn.dataset.w, d = WEATHER[w];
+    selectedWeather = w;
     document.body.className = 'w-'+w;
     $('rEmo').textContent = d.emo;
     $('rTitle').textContent = d.title;
@@ -270,22 +249,11 @@ document.querySelectorAll('.wbtn').forEach(btn=>{
     $('rQuote').textContent = d.quote;
     $('result').classList.add('show');
     $('result').scrollIntoView({behavior:'smooth', block:'center'});
-
-    // 익명 체크인 기록 (공유)
-    if(!checkedIn){
-      checkedIn = true;
-      try{ await window.storage.set('mood:'+Date.now()+'-'+Math.random().toString(36).slice(2,7), w, true); }catch(e){}
-    }
-    try{
-      const r = await window.storage.list('mood:', true);
-      const n = r && r.keys ? r.keys.length : 0;
-      if(n>0) $('rCount').textContent = '지금까지 '+n+'명이 박반장에게 마음 날씨를 들려주었어요 ☁️';
-    }catch(e){ $('rCount').textContent=''; }
   });
 });
 
-// ---------- 희망레터 구독 ----------
-$('subBtn').addEventListener('click', async ()=>{
+// ---------- 희망레터 구독 → 미나님 이메일로 전송 ----------
+$('subBtn').addEventListener('click', ()=>{
   const name = $('fName').value.trim();
   const email = $('fEmail').value.trim();
   const msg = $('subMsg');
@@ -300,77 +268,33 @@ $('subBtn').addEventListener('click', async ()=>{
 
   const btn = $('subBtn');
   btn.disabled = true; btn.textContent = '신청 중...';
-  try{
-    // 중복 확인
-    const dupKey = 'subemail:'+email.toLowerCase().replace(/[^a-z0-9@._+-]/g,'');
-    let dup = false;
-    try{ const r = await window.storage.get(dupKey, true); if(r) dup = true; }catch(e){}
-    if(!dup){
-      const entry = JSON.stringify({name:name||'-', email, time:new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})});
-      await window.storage.set('sub:'+Date.now()+'-'+Math.random().toString(36).slice(2,7), entry, true);
-      await window.storage.set(dupKey, '1', true);
-    }
-    $('formArea').style.display = 'none';
-    $('doneArea').classList.add('show');
-  }catch(e){
-    msg.textContent = '저장 중 문제가 생겼어요. 잠시 후 다시 시도해주세요.';
-    msg.classList.add('err');
-    btn.disabled = false; btn.textContent = '희망레터 구독하기';
-  }
+
+  // FormSubmit으로 실제 폼 전송 (신청 내용이 이메일로 도착)
+  const f = document.createElement('form');
+  f.method = 'POST';
+  f.action = FORM_ENDPOINT;
+  f.style.display = 'none';
+  const add = (n,v)=>{
+    const i = document.createElement('input');
+    i.type='hidden'; i.name=n; i.value=v; f.appendChild(i);
+  };
+  add('이름', name || '-');
+  add('email', email);
+  add('마음날씨', WLABEL[selectedWeather] || '(선택 안 함)');
+  add('_subject', '💌 희망레터 새 구독 신청이 도착했어요!');
+  add('_template', 'table');
+  add('_captcha', 'false');
+  add('_next', RETURN_URL);
+  document.body.appendChild(f);
+  f.submit();
 });
 
-// ---------- 관리자 (푸터 로고 7번 탭) ----------
-const ADMIN_CODE = 'banjang2026';
-let taps = 0, tapTimer = null;
-$('brand').addEventListener('click', ()=>{
-  taps++;
-  clearTimeout(tapTimer);
-  tapTimer = setTimeout(()=>taps=0, 2500);
-  if(taps >= 7){
-    taps = 0;
-    const code = prompt('관리자 코드를 입력하세요');
-    if(code === ADMIN_CODE){ $('admin').classList.add('show'); loadAdmin(); $('admin').scrollIntoView({behavior:'smooth'}); }
-  }
-});
-
-let subsCache = [];
-async function loadAdmin(){
-  const body = $('aBody'); body.innerHTML = '<tr><td colspan="4">불러오는 중...</td></tr>';
-  subsCache = [];
-  try{
-    const r = await window.storage.list('sub:', true);
-    const keys = (r && r.keys) ? r.keys.sort() : [];
-    let moodN = 0;
-    try{ const m = await window.storage.list('mood:', true); moodN = m && m.keys ? m.keys.length : 0; }catch(e){}
-    body.innerHTML = '';
-    let i = 0;
-    for(const k of keys){
-      try{
-        const v = await window.storage.get(k, true);
-        if(!v) continue;
-        const e = JSON.parse(v.value);
-        subsCache.push(e); i++;
-        const tr = document.createElement('tr');
-        tr.innerHTML = '<td>'+i+'</td><td></td><td></td><td></td>';
-        tr.children[1].textContent = e.name;
-        tr.children[2].textContent = e.email;
-        tr.children[3].textContent = e.time;
-        body.appendChild(tr);
-      }catch(e){}
-    }
-    if(i===0) body.innerHTML = '<tr><td colspan="4">아직 구독 신청이 없어요.</td></tr>';
-    $('aStat').textContent = '구독 신청 '+i+'건 · 마음 날씨 체크인 '+moodN+'건';
-  }catch(e){
-    body.innerHTML = '<tr><td colspan="4">불러오기에 실패했어요.</td></tr>';
-  }
+// ---------- 신청 완료 후 돌아왔을 때 ----------
+if(new URLSearchParams(location.search).has('thanks')){
+  $('formArea').style.display = 'none';
+  $('doneArea').classList.add('show');
+  setTimeout(()=>{ $('letter').scrollIntoView({behavior:'smooth', block:'center'}); }, 300);
 }
-$('aRefresh').addEventListener('click', loadAdmin);
-$('aClose').addEventListener('click', ()=>$('admin').classList.remove('show'));
-$('aCopy').addEventListener('click', async ()=>{
-  const csv = '이름,이메일,신청시간\n' + subsCache.map(e=>'"'+e.name+'","'+e.email+'","'+e.time+'"').join('\n');
-  try{ await navigator.clipboard.writeText(csv); $('aMsg').textContent = 'CSV가 복사되었어요. 스티비 주소록에 붙여넣으세요!'; }
-  catch(e){ $('aMsg').textContent = '복사에 실패했어요. 화면의 표를 직접 선택해 복사해주세요.'; }
-});
 </script>
 </body>
 </html>
